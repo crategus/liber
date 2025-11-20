@@ -24,7 +24,8 @@ body {
 
 .main {
   margin-top: 1.25em;
-  margin-left: 2.0em; }
+  margin-left: 2.0em;
+  margin-right: 2.0em; }
 
 #header {
   border-bottom: 1px solid orange;
