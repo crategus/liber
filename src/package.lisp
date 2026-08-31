@@ -2,7 +2,7 @@
 ;;; package.lisp
 ;;;
 ;;; Copyright (c) 2006 - 2008 David Lichteblau
-;;; Copyright (c) 2012 - 2025 Dieter Kaiser
+;;; Copyright (c) 2012 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -48,7 +48,7 @@
   packages. It extracts documentation strings written in a custom markup
   language and generates either multiple HTML pages or a single HTML page for
   the documentation. The source code for the Liber library is available on
-  @url[https://github.com/crategus/liber]{GitHub}.
+  @url[https://codeberg.org/crategus/liber]{Codeberg}.
 
   Liber is developed using SBCL on Ubuntu. The library runs successfully on
   Windows. Liber is licensed under the MIT license.
@@ -66,7 +66,7 @@
 
     @subheading{Download}
     The source code for the Liber library is available on
-    @url[https://github.com/crategus/liber]{GitHub}.
+    @url[https://codeberg.org/crategus/liber]{Codeberg}.
 
     @subheading{Installation}
     The Liber library is ASDF-installable:
