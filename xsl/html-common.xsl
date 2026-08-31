@@ -4,6 +4,8 @@
                 xmlns:macro="http://crategus.com/macro"
                 version="1.0">
 
+  <!-- Version information -->
+
   <xsl:template match="version">
     <div id="version">
       <xsl:apply-templates/>

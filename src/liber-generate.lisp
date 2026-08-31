@@ -2,7 +2,7 @@
 ;;; liber.lisp
 ;;;
 ;;; Copyright (c) 2006 - 2008 David Lichteblau
-;;; Copyright (c) 2012 - 2025 Dieter Kaiser
+;;; Copyright (c) 2012 - 2026 Dieter Kaiser
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the "Software"),
@@ -216,7 +216,7 @@
 ;;; ----------------------------------------------------------------------------
 
 ;; Make a special namestring from filenname:
-;;   e.g. "crategus.css" => "/home/dieter/github/liber/css/crategus.css"
+;;   e.g. "crategus.css" => "/home/dieter/codeberg/liber/css/crategus.css"
 ;;   but  ".liber.xml"   => ".liber.xml"
 (defun magic-namestring (filename)
   (let ((directory (asdf:component-pathname (asdf:find-system :liber))))
@@ -424,9 +424,9 @@
          (format t "Generating HTML (single page)~%~%")
          (format t "Generating HTML (multiple pages)~%~%"))
       (format t "Directory (base) : ~a~%" base)
-      (format t " Directory (out) : ~a~%" output)
-      (format t "   Figures (in)  : ~a~&" figures-in)
-      (format t "   Figures (out) : ~a~%" figures-out)
+      (format t "Directory (out)  : ~a~%" output)
+      (format t "Figures   (in)   : ~a~&" figures-in)
+      (format t "Figures   (out)  : ~a~%" figures-out)
       (format t "-----------------------------------~%"))
 
     ;; Ensure directory for the generated documentation
@@ -445,16 +445,22 @@
     (unless (string= (namestring figures-in) (namestring figures-out))
       (when *verbose*
         (format t "~&")
-        (format t "Copy figures~%")
-        (format t "   ~a~%" figures)
-        (format t "-----------------------------------~%"))
+        (format t "Copy figures~%"))
       ;; Ensure directory for the figures
       (ensure-directories-exist figures-out)
       (dolist (figure figures)
-        (copy-file figure
-                   (merge-pathnames figures-out
-                                    (file-namestring figure))
-                   :if-exists :rename-and-delete)))
+        (let ((figure-out (merge-pathnames figures-out
+                                           (file-namestring figure))))
+          (unless (and (probe-file figure-out)
+                       (< (file-write-date figure)
+                          (file-write-date figure-out)))
+            (when *verbose* (format t "   ~a~%" figure))
+            (copy-file figure
+                       (merge-pathnames figures-out
+                                        (file-namestring figure))
+                       :if-exists :rename-and-delete))))
+      (when *verbose*
+        (format t "-----------------------------------~%")))
 
     ;; Set flags for export as attributes
     (setf include-slot-definitions-p (and include-slot-definitions-p "yes"))
@@ -487,14 +493,14 @@
       (format t "   External Symbols : ~a~%" (statistic-external-symbols *stat*))
       (format t "   Internal Symbols : ~a~%" (statistic-internal-symbols *stat*))
       (format t "~%")
-      (format t "   Variables    : ~a~%" (length (statistic-variables *stat*)))
-      (format t "   Macros       : ~a~%" (length (statistic-macros *stat*)))
-      (format t "   Operators    : ~a~%" (length (statistic-operators *stat*)))
-      (format t "   Generics     : ~a~%" (length (statistic-generics *stat*)))
-      (format t "   Functions    : ~a~%" (length (statistic-functions *stat*)))
-      (format t "   Classes      : ~a~%" (length (statistic-classes *stat*)))
-      (format t "   Types        : ~a~%" (length (statistic-types *stat*)))
-      (format t "   Symbols      : ~a~%" (length (statistic-symbols *stat*)))
+      (format t "       Variables    : ~a~%" (length (statistic-variables *stat*)))
+      (format t "       Macros       : ~a~%" (length (statistic-macros *stat*)))
+      (format t "       Operators    : ~a~%" (length (statistic-operators *stat*)))
+      (format t "       Generics     : ~a~%" (length (statistic-generics *stat*)))
+      (format t "       Functions    : ~a~%" (length (statistic-functions *stat*)))
+      (format t "       Classes      : ~a~%" (length (statistic-classes *stat*)))
+      (format t "       Types        : ~a~%" (length (statistic-types *stat*)))
+      (format t "       Symbols      : ~a~%" (length (statistic-symbols *stat*)))
       (format t "~%")
       (format t "   Sum of Symbols   : ~a~%" (sum-of-symbols *stat*))
       (format t "-----------------------------------~%"))
@@ -1160,6 +1166,8 @@
     (push (sax:make-attribute :qname "package" :value (package-name package))
           attrs)
     (push (sax:make-attribute :qname "id" :value id) attrs)
+    ;; A second ID for cross references to sections
+    (push (sax:make-attribute :qname "id1" :value id) attrs)
     (when arg
       (push (sax:make-attribute :qname name :value arg) attrs))
     (sax:start-element handler nil name name attrs)

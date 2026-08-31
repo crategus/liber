@@ -1,20 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
+
+  <!-- Gears menu -->
+  <menu id="menu">
+    <section>
+      <item>
+        <attribute name="label">_Open ...</attribute>
+        <attribute name="action">win.file-open</attribute>
+      </item>
+      <item>
+        <attribute name="label">_Save</attribute>
+        <attribute name="action">win.file-save</attribute>
+      </item>
+      <item>
+        <attribute name="label">Save _As ...</attribute>
+        <attribute name="action">win.file-save-as</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label">_Quit</attribute>
+        <attribute name="action">app.quit</attribute>
+      </item>
+    </section>
+  </menu>
+
+  <!-- Application window -->
   <object class="GtkApplicationWindow" id="liberwindow">
     <property name="title" translatable="yes">Liber</property>
     <property name="resizable">1</property>
     <property name="default-width">720</property>
     <property name="default-height">840</property>
+
+    <child type="titlebar">
+      <object class="GtkHeaderBar" id="header">
+
+        <child type="title">
+          <object class="GtkStackSwitcher" id="tabs">
+            <property name="stack">stack</property>
+          </object>
+        </child>
+
+        <child type="end">
+          <object class="GtkMenuButton" id="gears">
+            <property name="direction">none</property>
+          </object>
+        </child>
+      </object>
+    </child>
+
     <child>
       <object class="GtkBox">
         <property name="orientation">vertical</property>
+
+<!-- GtkStackSwitcher moved to titlebar
         <child>
           <object class="GtkStackSwitcher">
             <property name="stack">stack</property>
             <property name="halign">center</property>
           </object>
         </child>
-
+-->
         <child>
           <object class="GtkStack" id="stack">
             <property name="transition-type">crossfade</property>

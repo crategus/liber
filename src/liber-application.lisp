@@ -2,6 +2,27 @@
 
 (defvar *app*)
 
+(defvar groups  '((group1 (key1 accessor1 default1)
+                          (key2 accessor2)
+                          key3)
+                  (group2 key1)
+                  group3))
+
+
+
+(defvar keyvalues '(("Directories and Files"
+                     ("ASDF" liber-asdf liber-set-asdf "cl-cffi-gtk4")
+                     ("Main_Package" liber-main-package liber-set-main-package "GTK")
+                     ("Other_Packages" liber-other-packages liber-set-other-packages
+                      "GDK, GSK, GDK-PIXBUF, GLIB, GOBJECT, GIO, PANGO, CAIRO, GRAPHENE")
+                     ("Base_Directory" liber-base-directory liber-set-base-directory "")
+                     ("Output_Directory" liber-output-directory liber-set-output-directory "doc/")
+                     ("CSS_File" liber-css-file liber-set-css-file "default.css")
+                     ("Icon_File" liber-icon-file liber-set-icon-file "lambda.icon"))
+                    "Date/Author/Heading"
+                    "Flags"
+                   ))
+
 (gobject:define-gobject-subclass "Liber" liber
   (:superclass gtk:application
    :export t
@@ -50,16 +71,54 @@
     "icon-file-entry" "GtkWidget" t t)
   ))
 
+(defun liber-set-asdf (application value)
+  (setf (liber-asdf application) value))
+(defun liber-set-main-package (application value)
+  (setf (liber-main-package application) value))
+(defun liber-set-other-packages (application value)
+  (setf (liber-other-packages application) value))
+(defun liber-set-base-directory (application value)
+  (setf (liber-base-directory application) value))
+(defun liber-set-output-directory (application value)
+  (setf (liber-output-directory application) value))
+(defun liber-set-css-file (application value)
+  (setf (liber-css-file application) value))
+(defun liber-set-icon-file (application value)
+  (setf (liber-icon-file application) value))
+
 ;;; ----------------------------------------------------------------------------
 
+(defun test ()
+  (dolist (group groups)
+
+    (format t "~&~%")
+    (format t "  group : ~a~%" (first (glib-sys:mklist group)))
+    (format t "   keys : ~a~%" (rest (glib-sys:mklist group)))
+
+    (dolist (key (rest (glib-sys:mklist group)))
+      (format t "    key : ~a~%" key)
+      (destructuring-bind (key1 &optional accessor1 default1)
+          (glib-sys:mklist key)
+        (format t "   key1 : ~a~%" key1)
+        (format t "   asc1 : ~a~%" accessor1)
+        (format t "   def1 : ~a~%" default1)
+))))
+
 (defun set-default-values (application)
-  (setf (liber-asdf application) "cl-cffi-gtk4"
-        (liber-main-package application) "GTK"
-        (liber-other-packages application) "GDK, GSK, GDK-PIXBUF, GLIB, GOBJECT, GIO, PANGO, CAIRO, GRAPHENE"
-        (liber-base-directory application) "default"
-        (liber-output-directory application) "doc/"
-        (liber-css-file application) "default.css"
-        (liber-icon-file application) "lambda.icon"))
+  (dolist (group keyvalues)
+    (dolist (keylst (rest (glib-sys:mklist group)))
+
+      (destructuring-bind (key getter setter value) (glib-sys:mklist keylst)
+
+        (when accessor
+          (format t " key : ~a~%" key)
+          (format t " acc : ~a~%" accessor)
+          (format t " val : ~a~%" value)
+
+          (funcall setter application value)
+
+  )))))
+
 
 (defun set-application-entries (builder application)
 
@@ -157,7 +216,60 @@
 
 ))
 
+(defun load-from-key-file (application)
+  (let ((path (glib-sys:sys-path "liber.ini")))
+    ;; Set default values
+    (set-default-values application)
+    ;; Load values form .ini file
+    (when (probe-file path)
+      (g:with-key-file-from-file (keyfile path :keep-comments)
+        (format t "~&Loading .ini file.~%")
+        (format t "ASDF : ~a~%"
+                  (g:key-file-value keyfile "Directories and Files" "ASDF"))
+        (format t "Main Package : ~a~%"
+                  (g:key-file-value keyfile "Directories and Files" "Main Package"))
+
+        (setf (liber-asdf application)
+              (g:key-file-value keyfile "Directories and Files" "ASDF"))
+        (setf (liber-main-package application)
+              (g:key-file-value keyfile "Directories and Files" "Main Package"))
+
+      ))
+))
+
+(defun save-to-key-file (application)
+  (let ((path (glib-sys:sys-path "liber.ini")))
+    (g:with-key-file (keyfile)
+
+      (format t "Save to .ini file~%")
+
+      (setf (g:key-file-value keyfile "Directories and Files" "ASDF")
+            (liber-asdf application))
+      (setf (g:key-file-value keyfile "Directories and Files" "Main Package")
+            (liber-main-package application))
+      (setf (g:key-file-value keyfile "Directories and Files" "Other Packages")
+            (liber-other-packages application))
+      (setf (g:key-file-value keyfile "Directories and Files" "Base Directory")
+            (liber-base-directory application))
+      (setf (g:key-file-value keyfile "Directories and Files" "Output Directory")
+            (liber-output-directory application))
+      (setf (g:key-file-value keyfile "Directories and Files" "CSS File")
+            (liber-css-file application))
+      (setf (g:key-file-value keyfile "Directories and Files" "Icon File")
+            (liber-icon-file application))
+
+      (g:key-file-save-to-file keyfile path)
+)))
+
 ;;; ----------------------------------------------------------------------------
+
+#|
+  builder = gtk_builder_new_from_resource ("/org/gtk/exampleapp/gears-menu.ui");
+  menu = G_MENU_MODEL (gtk_builder_get_object (builder, "menu"));
+  gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (win->gears), menu);
+  g_object_unref (builder);
+|#
+
 
 (defun liber (&rest argv)
   (let (;; Create application
@@ -171,10 +283,12 @@
           ;; Create application window
           (let* ((path (glib-sys:sys-path "src/liber.ui"))
                  (builder (gtk:builder-new-from-file path))
+                 (gears (gtk:builder-object builder "gears"))
+                 (menu (gtk:builder-object builder "menu"))
                  (window (gtk:builder-object builder "liberwindow")))
             (setf (gtk:window-application window) application)
+            (setf (gtk:menu-button-menu-model gears) menu)
 
-            (set-default-values application)
             (set-application-entries builder application)
 
             (g:signal-connect (liber-asdf-entry application)
@@ -189,5 +303,11 @@
 
             ;; Present the application window
             (gtk:window-present window))))
+
+    (load-from-key-file app)
+
   ;; Run application
-  (g:application-run app argv)))
+  (g:application-run app argv)
+  ;; Save .ini file
+  (save-to-key-file app)
+  ))
