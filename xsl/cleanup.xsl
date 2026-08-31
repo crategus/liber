@@ -77,6 +77,7 @@
   <xsl:template match="argument"/>
   <xsl:template match="return"/>
   <xsl:template match="declaration"/>
+  <xsl:template match="implementation"/>
   <xsl:template match="values"/>
   <xsl:template match="note"/>
 
@@ -313,6 +314,7 @@
     <xsl:apply-templates mode="extract" select=".//note"/>
     <xsl:apply-templates mode="extract" select=".//return"/>
     <xsl:apply-templates mode="extract" select=".//declaration"/>
+    <xsl:apply-templates mode="extract" select=".//implementation"/>
     <xsl:apply-templates mode="extract" select=".//values"/>
 
     <documentation-string>

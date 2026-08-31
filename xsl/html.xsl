@@ -496,6 +496,7 @@
       <macro:maybe-columns test="see-also">
         <padded>
           <xsl:apply-templates select="declaration"/>
+          <xsl:apply-templates select="implementation"/>
           <xsl:apply-templates select="values"/>
           <xsl:apply-templates select="syntax"/>
           <xsl:apply-templates select="arguments"/>
@@ -571,6 +572,7 @@
           <div class="indent">
             <xsl:apply-templates select="lambda-list"/>
           </div>
+          <xsl:apply-templates select="implementation"/>
           <xsl:apply-templates select="syntax"/>
           <xsl:apply-templates select="arguments"/>
           <xsl:apply-templates select="return"/>
@@ -610,6 +612,7 @@
           <div class="indent">
             <xsl:apply-templates select="lambda-list"/>
           </div>
+          <xsl:apply-templates select="implementation"/>
           <xsl:apply-templates select="syntax"/>
           <xsl:apply-templates select="arguments"/>
           <xsl:apply-templates select="return"/>
@@ -649,6 +652,7 @@
           <div class="indent">
             <xsl:apply-templates select="lambda-list"/>
           </div>
+          <xsl:apply-templates select="implementation"/>
           <xsl:apply-templates select="syntax"/>
           <xsl:apply-templates select="arguments"/>
           <xsl:apply-templates select="return"/>
@@ -688,6 +692,7 @@
           <div class="indent">
             <xsl:apply-templates select="lambda-list"/>
           </div>
+          <xsl:apply-templates select="implementation"/>
           <xsl:apply-templates select="syntax"/>
           <xsl:apply-templates select="arguments"/>
           <xsl:apply-templates select="return"/>
@@ -1784,6 +1789,15 @@
 
   <xsl:template match="declaration">
       <h3>Declaration</h3>
+      <div class="indent">
+        <pre>
+          <xsl:apply-templates/>
+        </pre>
+      </div>
+  </xsl:template>
+
+  <xsl:template match="implementation">
+      <h3>Implementation</h3>
       <div class="indent">
         <pre>
           <xsl:apply-templates/>

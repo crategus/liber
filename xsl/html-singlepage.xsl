@@ -357,6 +357,7 @@
     <div class="sp-definition">
       <div class="sp-definition-body">
         <xsl:apply-templates select="declaration"/>
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="values"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="arguments"/>
@@ -521,6 +522,15 @@
 
   <xsl:template match="declaration">
     <div class="sph3">Declaration:</div>
+    <div class="indent">
+      <pre>
+        <xsl:apply-templates/>
+      </pre>
+    </div>
+  </xsl:template>
+
+  <xsl:template match="implementation">
+    <div class="sph3">Implementation:</div>
     <div class="indent">
       <pre>
         <xsl:apply-templates/>
@@ -751,8 +761,7 @@
   </xsl:template>
 
   <xsl:template match="section">
-    <h3 id="{generate-id()}">
-<!--      <a name="{generate-id()}"/> -->
+    <h3 id="{generate-id()}" id1="{@id1}">
       <xsl:value-of select="@section"/>
     </h3>
     <div class="indent">
@@ -762,7 +771,7 @@
 
   <xsl:template match="subsection">
     <div class="noindent">
-      <h4 id="{@id}">
+      <h4 id1="{@id1}">
         <xsl:value-of select="@subsection"/>
       </h4>
       <div class="indent">
@@ -849,6 +858,7 @@
     <div class="sp-definition">
       <div class="sp-definition-body">
         <xsl:apply-templates select="declaration"/>
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="values"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="supertypes"/>
@@ -878,6 +888,7 @@
     </xsl:call-template>
     <div class="sp-definition">
       <div class="sp-definition-body">
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="arguments"/>
         <xsl:if test="return">
@@ -898,6 +909,7 @@
     </xsl:call-template>
     <div class="sp-definition">
       <div class="sp-definition-body">
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="arguments"/>
         <xsl:if test="return">
@@ -918,6 +930,7 @@
     </xsl:call-template>
     <div class="sp-definition">
       <div class="sp-definition-body">
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="arguments"/>
         <xsl:if test="return">
@@ -938,6 +951,7 @@
     </xsl:call-template>
     <div class="sp-definition">
       <div class="sp-definition-body">
+        <xsl:apply-templates select="implementation"/>
         <xsl:apply-templates select="syntax"/>
         <xsl:apply-templates select="arguments"/>
         <xsl:if test="return">
@@ -1293,32 +1307,5 @@
       </span>
     </xsl:if>
   </xsl:template>
-
-<!--
-  <xsl:template match="package">
-    <xsl:apply-templates select="sections/section"/>
-    <xsl:variable name="unreferenced"
-                  select="external-symbols/function-definition[
-                          count(key('about-function',@name))=0]"/>
-    <xsl:if test="$unreferenced">
-      <h3>Other Functions in <xsl:value-of select="@name"/></h3>
-      <xsl:apply-templates select="$unreferenced">
-        <xsl:sort select="@id" data-type="text" order="ascending"/>
-      </xsl:apply-templates>
-    </xsl:if>
--->
-
-<!--
-    <xsl:variable name="unreferenced6"
-                  select="external-symbols/symbol-definition[
-                          count(key('about-symbol',@name))=0]"/>
-    <xsl:if test="$unreferenced6">
-      <h3>Other Symbols in <xsl:value-of select="@name"/></h3>
-      <xsl:apply-templates select="$unreferenced6">
-        <xsl:sort select="@id" data-type="text" order="ascending"/>
-      </xsl:apply-templates>
-    </xsl:if>
--->
-
 
 </xsl:stylesheet>
